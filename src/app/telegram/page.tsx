@@ -15,7 +15,7 @@ export default function Telegram() {
       {busy ? <Loader2 size={16} className="spin" /> : <Sparkles size={16} />} Написать пост
     </button>
     {text && <>
-      <label htmlFor="p">Текст (**жирный**, *курсив*, «> » цитата, «- » пункт)</label>
+      <label htmlFor="p">Текст (**жирный**, *курсив*, «{">"} » цитата, «- » пункт)</label>
       <textarea id="p" value={text} onChange={(e) => setText(e.target.value)} />
       <button disabled={busy} onClick={() => run(async () => { await post("/api/telegram", { action: "send", text }); setMsg("Отправлено боту"); })}><Send size={16} /> Отправить боту</button>
     </>}
