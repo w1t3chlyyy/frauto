@@ -25,9 +25,15 @@ export default function Articles() {
     setSecs(await Promise.all(j.sections.map(async (s: Sec) => ({ ...s, banner: await toPng(s.banner) }))));
   });
   const edit = (i: number, html: string) => setSecs((p) => p.map((s, k) => (k === i ? { ...s, html } : s)));
+<<<<<<< HEAD
   const queue = (targets: string[]) => run(async () => {
     for (const target of targets) await post("/api/jobs", { target, payload: { title: topic, sections: secs } });
     setMsg("Задачи добавлены. Воркер на компьютере опубликует статью сам.");
+=======
+  const queue = (target: string) => run(async () => {
+    await post("/api/jobs", { target, payload: { title: topic, sections: secs } });
+    setMsg("Задача добавлена. Запустите на компьютере: npm run worker");
+>>>>>>> 06cd5c75c7fe7bd2483c652c438c1c3c71a5fc93
   });
   return (<>
     <style>{css}</style>
@@ -46,9 +52,14 @@ export default function Articles() {
       </div>
     ))}
     {secs.length > 0 && <>
+<<<<<<< HEAD
       <button disabled={busy} onClick={() => queue(["habr", "dzen"])}><Send size={16} /> Опубликовать везде</button>
       <button disabled={busy} onClick={() => queue(["habr"])}>Только Хабр</button>
       <button disabled={busy} onClick={() => queue(["dzen"])}>Только Дзен</button>
+=======
+      <button disabled={busy} onClick={() => queue("habr")}><Send size={16} /> Опубликовать на Хабре</button>
+      <button disabled={busy} onClick={() => queue("dzen")}><Send size={16} /> Опубликовать в Дзене</button>
+>>>>>>> 06cd5c75c7fe7bd2483c652c438c1c3c71a5fc93
     </>}
     {msg && <p role="alert">{msg}</p>}
     <Jobs />

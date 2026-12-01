@@ -18,6 +18,7 @@ async function png(dataUrl: string, id: string, ctx: any) {
   const f = path.resolve("out", id + ".png"); await pg.screenshot({ path: f }); await pg.close(); return f;
 }
 
+<<<<<<< HEAD
 // Статья: открываем редактор, ждём его появления, вставляем текст с форматированием.
 // Если редактор не открылся сам, откройте его вручную — воркер подождёт до 3 минут.
 // Баннеры по разделам сохраняются в out/<id>/.
@@ -41,11 +42,25 @@ const article = (url: string, openers: string[] = []) => async (page: any, _ctx:
   });
   await soft(async () => {
     await eds.last().click();
+=======
+// Статья: вставляем текст с настоящим форматированием (заголовки, жирный, курсив, цитаты).
+// Баннеры по разделам сохраняются в out/<id>/ — загрузите каждый в нужное место статьи.
+const article = (url: string) => async (page: any, _ctx: any, p: any, id: string) => {
+  const dir = `out/${id}`; fs.mkdirSync(dir, { recursive: true });
+  p.sections.forEach((s: any, i: number) => fs.writeFileSync(`${dir}/banner-${i + 1}.png`, Buffer.from(s.banner.split(",")[1], "base64")));
+  const html = p.sections.map((s: any) => s.html).join("\n");
+  fs.writeFileSync(`${dir}/article.html`, html);
+  await page.goto(url);
+  await soft(() => page.getByPlaceholder(/заголовок/i).first().fill(p.title));
+  await soft(async () => {
+    await page.locator('[contenteditable="true"]').last().click();
+>>>>>>> 06cd5c75c7fe7bd2483c652c438c1c3c71a5fc93
     await page.evaluate((h: string) => document.execCommand("insertHTML", false, h), html);
   });
   console.log(`Баннеры по разделам: ${path.resolve(dir)}`);
 };
 
+<<<<<<< HEAD
 // Видео: открываем форму загрузки, ждём поле выбора файла, подставляем файл, название, описание и обложку.
 // Кнопки «Опубликовать» и выбор аудитории («для детей» и т. п.) остаются за вами.
 const video = (url: string, openers: string[] = []) => async (page: any, ctx: any, p: any, id: string) => {
@@ -114,6 +129,28 @@ async function run(job: any) {
         await cur().waitForTimeout(20000); await ctx.close(); return;
       } catch (e) { console.log("Автопубликация не удалась, нажмите «Опубликовать» вручную:", String(e).split("\n")[0]); }
     }
+=======
+const video = (url: string) => async (page: any, ctx: any, p: any, id: string) => {
+  const img = await png(p.cover, id, ctx);
+  fs.writeFileSync(`out/${id}.txt`, `${p.title}\n\n${p.description}\n\n${(p.hashtags || []).join(" ")}`);
+  await page.goto(url);
+  await soft(() => page.locator("input[type=file]").first().setInputFiles(path.resolve("videos", p.file)));
+  console.log(`Название и описание: out/${id}.txt\nОбложка: ${img}`);
+};
+
+const pubs: Record<string, any> = {
+  habr: article("https://habr.com/ru/sandbox/add/"),
+  dzen: article("https://dzen.ru/profile/editor/create"),
+  youtube: video("https://www.youtube.com/upload"),
+  vk: video("https://vkvideo.ru/"),
+  rutube: video("https://studio.rutube.ru/"),
+};
+
+async function run(job: any) {
+  const ctx = await chromium.launchPersistentContext(path.resolve(P, job.target), { headless: false });
+  try {
+    await pubs[job.target](ctx.pages()[0] || (await ctx.newPage()), ctx, job.payload, job.id);
+>>>>>>> 06cd5c75c7fe7bd2483c652c438c1c3c71a5fc93
     console.log("Проверьте форму, нажмите «Опубликовать» и закройте окно.");
     await new Promise((r) => ctx.on("close", r));
   } catch (e) { await ctx.close().catch(() => {}); throw e; }
