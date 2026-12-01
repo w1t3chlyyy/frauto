@@ -18,12 +18,20 @@ async function png(dataUrl: string, id: string, ctx: any) {
   const f = path.resolve("out", id + ".png"); await pg.screenshot({ path: f }); await pg.close(); return f;
 }
 
-const article = (url: string) => async (page: any, ctx: any, p: any, id: string) => {
-  const img = await png(p.banner, id, ctx); fs.writeFileSync(`out/${id}.md`, p.body);
+// Статья: вставляем текст с настоящим форматированием (заголовки, жирный, курсив, цитаты).
+// Баннеры по разделам сохраняются в out/<id>/ — загрузите каждый в нужное место статьи.
+const article = (url: string) => async (page: any, _ctx: any, p: any, id: string) => {
+  const dir = `out/${id}`; fs.mkdirSync(dir, { recursive: true });
+  p.sections.forEach((s: any, i: number) => fs.writeFileSync(`${dir}/banner-${i + 1}.png`, Buffer.from(s.banner.split(",")[1], "base64")));
+  const html = p.sections.map((s: any) => s.html).join("\n");
+  fs.writeFileSync(`${dir}/article.html`, html);
   await page.goto(url);
   await soft(() => page.getByPlaceholder(/заголовок/i).first().fill(p.title));
-  await soft(() => page.locator('[contenteditable="true"]').last().fill(p.body));
-  console.log(`Текст: out/${id}.md\nБаннер для загрузки: ${img}`);
+  await soft(async () => {
+    await page.locator('[contenteditable="true"]').last().click();
+    await page.evaluate((h: string) => document.execCommand("insertHTML", false, h), html);
+  });
+  console.log(`Баннеры по разделам: ${path.resolve(dir)}`);
 };
 
 const video = (url: string) => async (page: any, ctx: any, p: any, id: string) => {

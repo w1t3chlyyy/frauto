@@ -1,14 +1,21 @@
 const base = () => (process.env.RUSAPIX_BASE_URL || "https://rusapix.ru/v1").replace(/\/$/, "");
 const head = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${process.env.RUSAPIX_API_KEY}` });
+
+export async function models(): Promise<string[]> {
+  const r = await fetch(`${base()}/models`, { headers: head() });
+  if (!r.ok) throw new Error(`Rusapix ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return (await r.json()).data.map((m: any) => m.id);
+}
+
 let cached = "";
-// RUSAPIX_MODEL=auto (или пусто): ищем в списке Rusapix модель DeepSeek V4.1 Flash
+// Если RUSAPIX_MODEL не задан, равен auto или не найден в списке Rusapix — ищем DeepSeek V4.1 Flash сами
 export async function resolveModel(): Promise<string> {
-  const m = process.env.RUSAPIX_MODEL;
-  if (m && m !== "auto") return m;
   if (cached) return cached;
   const list = await models();
+  const want = (process.env.RUSAPIX_MODEL || "").trim();
+  if (want && list.includes(want)) return (cached = want);
   const f = list.find((id) => /v?4[.\-_]?1.*flash/i.test(id)) || list.find((id) => /deepseek.*flash/i.test(id));
-  if (!f) throw new Error("Не нашёл DeepSeek Flash в списке моделей. Впишите точный id в RUSAPIX_MODEL. Доступны: " + list.join(", "));
+  if (!f) throw new Error("Не нашёл DeepSeek Flash. Впишите точный id в RUSAPIX_MODEL. Доступны: " + list.join(", "));
   return (cached = f);
 }
 
@@ -19,12 +26,6 @@ export async function chat(prompt: string, system = "") {
   });
   if (!r.ok) throw new Error(`Rusapix ${r.status}: ${(await r.text()).slice(0, 200)}`);
   return (await r.json()).choices[0].message.content as string;
-}
-
-export async function models(): Promise<string[]> {
-  const r = await fetch(`${base()}/models`, { headers: head() });
-  if (!r.ok) throw new Error(`Rusapix ${r.status}`);
-  return (await r.json()).data.map((m: any) => m.id);
 }
 
 export function parseJson(raw: string) {
