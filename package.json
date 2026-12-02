@@ -2,10 +2,12 @@
   "name": "autopost",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "start": "tsx scripts/run.ts",
+    "dev": "tsx scripts/run.ts",
+    "web": "next dev",
     "worker": "tsx worker/index.ts",
-    "login": "tsx worker/login.ts"
+    "login": "tsx worker/login.ts",
+    "build": "next build"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

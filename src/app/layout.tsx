@@ -1,7 +1,7 @@
 import "./globals.css";
 import { Inter, Montserrat } from "next/font/google";
 import Link from "next/link";
-import { FolderOpen, FileText, Video, Send, Settings } from "lucide-react";
+import { FolderOpen, FileText, Settings, Activity } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
 const mont = Montserrat({ subsets: ["latin", "cyrillic"], weight: "700", variable: "--font-mont" });
@@ -9,8 +9,7 @@ const mont = Montserrat({ subsets: ["latin", "cyrillic"], weight: "700", variabl
 const items = [
   { href: "/projects", label: "Проекты", Icon: FolderOpen },
   { href: "/articles", label: "Статьи", Icon: FileText },
-  { href: "/videos", label: "Видео", Icon: Video },
-  { href: "/telegram", label: "Telegram", Icon: Send },
+  { href: "/platforms", label: "Площадки", Icon: Activity },
   { href: "/settings", label: "Настройки", Icon: Settings },
 ];
 
